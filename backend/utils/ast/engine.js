@@ -32,11 +32,18 @@ const _grammarCache = {};
  * Returns null if the extension is not supported.
  */
 function getParser(ext) {
-  if (!GRAMMAR_MAP[ext]) return null;
+  const grammar = GRAMMAR_MAP[ext];
+  if (!grammar) return null;
 
   if (!_grammarCache[ext]) {
     const parser = new Parser();
-    parser.setLanguage(GRAMMAR_MAP[ext]());
+
+    const language =
+      typeof grammar === "function" ? grammar() : grammar;
+
+    if (!language) return null;
+
+    parser.setLanguage(language);
     _grammarCache[ext] = parser;
   }
 
